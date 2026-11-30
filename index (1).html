@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi Semangat buat Sayang 💖</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:62px 16px 20px;overflow-x:hidden;
+ font-family:"Comic Sans MS","Chalkboard SE",system-ui,sans-serif;color:#8a1c52;background:linear-gradient(135deg,#ffd6e8,#ff9ec7,#ffe4f1,#ffb3d1);background-size:300% 300%;animation:bg 8s ease infinite}
+@keyframes bg{50%{background-position:100% 50%}}
+.card{width:100%;max-width:420px;background:rgba(255,255,255,.92);border-radius:30px;padding:24px 18px;text-align:center;box-shadow:0 16px 40px rgba(214,51,132,.3);animation:pop .45s ease}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.big{font-size:68px;display:inline-block;animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.18)}}
+h1{font-size:22px;margin:10px 0}
+p{line-height:1.65;font-size:16px}
+.btn{font:inherit;font-weight:bold;font-size:16px;border:0;border-radius:99px;padding:13px 24px;margin-top:18px;background:#ff3d8f;color:#fff;box-shadow:0 5px 0 #bd1f66;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #bd1f66}
+#area{position:relative;height:340px;margin-top:14px;border-radius:22px;background:#fff0f6;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.item{position:absolute;border:0;background:none;cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}
+.balloon{width:92px;font-size:46px;transition:left 1s ease,top 1s ease}
+.balloon small{display:block;font-size:12px;font-weight:bold}
+.fall{width:60px;height:60px;font-size:36px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;height:100%}
+.tile{border:0;border-radius:14px;background:#ff6fab;font-size:32px;cursor:pointer;touch-action:manipulation}
+.tile.open{background:#fff;box-shadow:inset 0 0 0 3px #ff9ec7}
+.bar{height:30px;border:3px solid #ff3d8f;border-radius:99px;overflow:hidden;margin-top:14px;background:#fff}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8fbd,#ff2d7a);transition:width .15s}
+#tap{width:170px;height:170px;border-radius:50%;font-size:70px;margin-top:70px}
+#music{position:fixed;top:12px;right:12px;z-index:5;border:0;border-radius:99px;padding:10px 14px;font-size:18px;background:#fff;display:none}
+.fx{position:fixed;pointer-events:none;z-index:4;animation:fly 1.3s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+</style>
+</head>
+<body>
+<button id="music" aria-label="Musik">🔊</button>
+<main class="card" id="card"></main>
+<script>
+const card = document.getElementById("card");
+let timers = [];
+const every = (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; };
+const stopAll = () => { timers.forEach(clearInterval); timers = []; };
+
+function screen(html){
+  stopAll(); card.innerHTML = html;
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+}
+function page(icon, title, text, label, go){
+  screen(`<div class="big">${icon}</div><h1>${title}</h1><p>${text}</p><button class="btn">${label}</button>`);
+  card.querySelector(".btn").onclick = () => { startMusic(); go(); };
+}
+function game(title, info){
+  screen(`<h1>${title}</h1><p id="info">${info}</p><div id="area"></div>`);
+  return [document.getElementById("area"), document.getElementById("info")];
+}
+function el(parent, cls, html){
+  const b = document.createElement("button"); b.className = cls; b.innerHTML = html; parent.appendChild(b); return b;
+}
+function boom(n){
+  for(let k=0;k<n;k++){
+    const s = document.createElement("span"); s.className = "fx";
+    s.textContent = ["💖","🔥","✨","🎉","🌸"][k%5];
+    s.style.left = "50vw"; s.style.top = "45vh"; s.style.fontSize = 18+Math.random()*24+"px";
+    s.style.setProperty("--x", (Math.random()-.5)*100+"vw");
+    s.style.setProperty("--y", (Math.random()-.5)*100+"vh");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+}
+function win(text, go){ boom(30); setTimeout(() => page("🏆","Misi berhasil!",text,"Lanjut 💨",go), 600); }
+
+/* Game 1: pecahkan beban */
+function game1(){
+  const [area, info] = game("🎈 Misi 1: Pecahkan Beban","Pecahkan semua balon!");
+  const names = ["Capek","Pusing","Overthinking","Males","Badmood","Sedih"];
+  let left = names.length;
+  names.forEach(n => {
+    const b = el(area, "item balloon", `🎈<small>${n}</small>`);
+    const move = () => { b.style.left = Math.random()*(area.clientWidth-92)+"px"; b.style.top = Math.random()*(area.clientHeight-85)+"px"; };
+    move(); every(() => { if(b.isConnected) move(); }, 1300);
+    b.onclick = () => { if(b.disabled) return; b.disabled = true; beep(700); b.innerHTML = "💥"; setTimeout(() => b.remove(), 250);
+      info.textContent = --left ? `Sisa ${left} beban lagi!` : "Bersih!";
+      if(!left) win("Semua beban sudah pecah. Sayang jadi lebih ringan! 🥰", game2); };
+  });
+}
+/* Game 2: tangkap hati */
+function game2(){
+  const [area, info] = game("💖 Misi 2: Tangkap Cinta","Tangkap 12 hati. Terkumpul: 0/12");
+  let score = 0;
+  const drop = () => {
+    const b = el(area, "item fall", ["💖","💗","💝"][Math.floor(Math.random()*3)]);
+    let y = -50; b.style.left = Math.random()*(area.clientWidth-60)+"px"; b.style.top = y+"px";
+    const t = every(() => { y += 3; b.style.top = y+"px"; if(y > area.clientHeight){ b.remove(); clearInterval(t); } }, 25);
+    b.onpointerdown = b.onclick = () => { if(!b.isConnected || score >= 12) return; b.remove(); clearInterval(t); beep(880);
+      info.textContent = `Tangkap 12 hati. Terkumpul: ${++score}/12`;
+      if(score === 12){ stopAll(); win("Tangki cintanya sudah penuh! Itu semua buat Sayang. 💞", game3); } };
+  };
+  drop(); every(drop, 650);
+}
+/* Game 3: cocokkan kartu */
+function game3(){
+  const [area, info] = game("🧠 Misi 3: Cari Pasangan","Cocokkan semua gambar!");
+  const icons = ["🐰","🍓","🌷","🧸","🎀","🍰"];
+  const deck = [...icons, ...icons];
+  for(let k=deck.length-1;k>0;k--){ const j = Math.floor(Math.random()*(k+1)); [deck[k],deck[j]] = [deck[j],deck[k]]; }
+  const grid = document.createElement("div"); grid.className = "grid"; area.appendChild(grid);
+  let first = null, lock = false, pairs = 0;
+  deck.forEach(icon => {
+    const c = el(grid, "tile", ""); c.dataset.i = icon;
+    c.onclick = () => {
+      if(lock || c.classList.contains("open")) return;
+      c.classList.add("open"); c.textContent = icon;
+      if(!first){ first = c; return; }
+      if(first.dataset.i === icon){ first = null; beep(988); info.textContent = `Cocok! ${++pairs}/6 💕`;
+        if(pairs === 6) win("Pintar banget! Cocok, kayak kita. 😚", game4); }
+      else { lock = true; const a = first; first = null;
+        setTimeout(() => { [a,c].forEach(x => { x.classList.remove("open"); x.textContent = ""; }); lock = false; }, 700); }
+    };
+  });
+}
+/* Game 4: isi baterai semangat */
+function game4(){
+  const [area, info] = game("🔥 Misi Terakhir: Isi Semangat","Tekan apinya secepat mungkin!");
+  area.insertAdjacentHTML("beforebegin", '<div class="bar"><i id="fill"></i></div>');
+  const fill = document.getElementById("fill");
+  const b = el(area, "btn", "🔥"); b.id = "tap";
+  let v = 0, done = false;
+  const draw = () => { fill.style.width = v+"%"; if(!done) info.textContent = v < 50 ? `Ayo Sayang! ${Math.round(v)}%` : `Dikit lagi, gas terus! ${Math.round(v)}%`; };
+  every(() => { v = Math.max(0, v-1); draw(); }, 250);
+  b.onclick = () => { if(done) return; v = Math.min(100, v+5); beep(300+v*7); draw(); boom(2);
+    if(v >= 100){ done = true; stopAll(); info.textContent = "SEMANGAT 100%! 🔥"; boom(60); setTimeout(letter, 1100); } };
+}
+/* Ucapan utama */
+function letter(){
+  page("💌","Hadiahnya sudah terbuka!","Ada pesan khusus buat Sayang. Baca pelan-pelan, ya.","Buka surat 💗", () => {
+    page("❤️‍🔥","Untuk Sayangku",
+    "Sayang, lihat tadi? Semua beban bisa kamu pecahin, satu per satu. Di dunia nyata juga begitu. Kamu nggak harus menyelesaikan semuanya sekaligus, cukup hadapi satu dulu.<br><br>Aku tahu capeknya nyata. Tapi kemampuanmu juga nyata. Jadi angkat kepalamu, Sayang! Nyalakan lagi apimu. Hari yang berat boleh bikin kamu pelan, tapi jangan biarkan dia bikin kamu lupa kalau kamu itu HEBAT.<br><br>Gas terus, kejar yang kamu mau. Kalau lelah, istirahat, lalu bangkit lagi. Aku ada di sini, paling semangat dukung kamu. Kamu pasti bisa, Sayang! 🔥💖",
+    "Aku siap semangat! 💪", () => {
+      boom(70);
+      page("🥳","SEMANGAT, SAYANG!","Hadiah tambahan: satu kupon peluk dan satu kupon jajan bareng. Screenshot, lalu kirim ke aku buat ditukar. 🎟️🤗","Main lagi 🔁", home);
+    });
+  });
+}
+function home(){
+  page("🎮","Hai, Sayang!","Aku punya <b>4 misi rahasia</b> buat balikin semangat kamu. Selesaikan semuanya untuk buka hadiahnya. Berani? 😏","Mulai misi 🚀", game1);
+}
+
+/* Musik: pakai musik.mp3 kalau ada, kalau tidak pakai melodi buatan */
+const song = new Audio("musik.mp3"); song.loop = true;
+const btnM = document.getElementById("music");
+let ctx, loop, playing = false, started = false, synthOn = false, n = 0;
+const notes = [523,659,784,1047,784,659,880,784, 698,880,1047,880,784,659,587,784];
+function tone(f, vol, dur){
+  if(!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = "triangle"; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur);
+}
+function beep(f){ if(playing) tone(f, .12, .15); }
+function synth(){ synthOn = true; clearInterval(loop); loop = setInterval(() => tone(notes[n++%notes.length], .1, .5), 260); }
+function play(){ playing = true; btnM.textContent = "🔊"; ctx && ctx.resume();
+  if(synthOn) synth(); else song.play().catch(() => { if(playing) synth(); }); }
+function pause(){ playing = false; btnM.textContent = "🔇"; song.pause(); clearInterval(loop); }
+function startMusic(){ if(started) return; started = true;
+  const AC = window.AudioContext || window.webkitAudioContext; if(AC) ctx = new AC();
+  btnM.style.display = "block"; play(); }
+btnM.onclick = () => playing ? pause() : play();
+home();
+</script>
+</body>
+</html>
